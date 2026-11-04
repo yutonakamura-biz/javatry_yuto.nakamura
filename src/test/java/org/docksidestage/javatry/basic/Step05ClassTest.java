@@ -126,7 +126,7 @@ public class Step05ClassTest extends PlainTestCase {
     //
     // 実装者としても、レビューワーとしても、意識的に流れのバグってのを探す習慣をつける。
 
-    // TODO jflute 次回step5はここから (2026/10/20)
+    // done jflute 次回step5はここから (2026/10/20)
     /**
      * Make method for buying two-day passport (price is 13200). (which can return change as method return value)
      * (TwoDayPassport (金額は13200) も買うメソッドを作りましょう (戻り値でお釣りをちゃんと返すように))
@@ -153,6 +153,9 @@ public class Step05ClassTest extends PlainTestCase {
         log(booth.getQuantity(), booth.getSalesProceeds()); // should be same as before-fix
     }
     // どの部分が冗長かあまり理解できなかったため、一度保留
+    // #1on1: $冗長の理解というよりかは、理解はできたんだけど、どうやって切り出そう？
+    // SoldOutの処理だけライブコーディングをイメージを持ってもらった。
+    // TODO nakamura 改めて、リファクタリングしてみてください by jflute (2026/11/04)
 
     // ===================================================================================
     //                                                                           Challenge
@@ -172,6 +175,10 @@ public class Step05ClassTest extends PlainTestCase {
     }
     // いつの間にか少し java が書けるようになってて感動
     // でも、いざ書くとなると何を public, private にすべきかの判断に迷ってしまう
+    // #1on1: まあ単純に、外のクラスが使うものならpublic, 自分しか使わないならprivate (2026/11/04)
+    // $安全のためにprivateで書いておいて、必要になったらpublic
+    // それはそれで悪くない思考。もちろん業務的に考えて最初から判断できればってのもあるけど。
+    // 現時点で呼んでる人がいなくても、将来呼びたくなるような業務であれば最初からpublic。
 
     /**
      * Now also you cannot get ticket if two-day passport, so return class that has ticket and change. <br>
@@ -187,8 +194,26 @@ public class Step05ClassTest extends PlainTestCase {
         log(twoDayPassport.getDisplayPrice() + change); // should be same as money
     }
     // 勝手に TicketBuyResult に TicketBooth. をつけたけど、つけない方法ってあるんかな？
+    // #1on1: そもそも現時点でメソッド内クラスなので、修飾子をつけたところでアクセスできない (2026/11/04)
+    // 上記のコメントは途中の段階のコメントなのかなと。
     //
-
+    // 一方で、Ticketクラスの方は、TicketBooth.Ticket になっている。
+    // これは、TicketBoothの中で宣言したTicketだから。
+    // TicketBoothと同列(つまりルート)だったらTicketBooth.は不要。
+    //
+    // $どっちがいいのか？
+    // このケース、9割独立クラスで良いかなと。
+    // インナークラスは、やはりコード見えづらく主張も弱いし、
+    // 使う側が TicketBooth. と宣言場所を意識しないといけないしなので、
+    // 外部のクラスが使う想定なら遠慮なく独立クラスが一般的かなと。
+    // よほど、もう一部分でしか使わないクラスで、波及範囲も狭く、たいしたことない業務、
+    // とかだったらインナークラスでちゃちゃっとやっちゃうのはなきしもあらず。
+    // その判断基準がグレーなので、業務の現場ではデフォルト独立クラスが多いかなと。
+    //
+    // $Ticketは TicketBooth の従属物というイメージだった
+    // そういう考え方は悪くはない。
+    // 一方で、TicketがBoothだけで売られてるとは限らない想定もありえる。
+    // 一方で一方で、従属物だったとしても、大事なクラスなであれば独立クラスっていう判断もある。
 
     /**
      * Now you can use only one in spite of two-day passport, so fix Ticket to be able to handle plural days. <br>

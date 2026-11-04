@@ -15,6 +15,9 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
+import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketSoldOutException;
+
 /**
  * @author jflute
  */
@@ -26,10 +29,14 @@ public class TicketBooth {
     private static final int MAX_QUANTITY = 10;
     private static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
     private static final int TWO_DAY_PRICE = 13200;
+    // #1on1: 2Dayパスポートはもうないらしい (2026/11/04)
 
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
+    // #1on1: twoDay作ったときに在庫迷った？ (2026/11/04)
+    // $quantityを分けるかどうか？
+    // 迷ったのであればOK。業務を想像することが大事。
     private int quantity = MAX_QUANTITY;
     private Integer salesProceeds; // null allowed: until first purchase
 
@@ -42,6 +49,9 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                          Buy Ticket
     //                                                                          ==========
+    // #1on1: JavaDocコメント自体のお話 (2026/11/04)
+    // 他にも、TSDoc, JSDoc, KDoc, ... /** */
+    //
     // you can rewrite comments for your own language by jflute
     // e.g. Japanese
     // /**
@@ -57,10 +67,12 @@ public class TicketBooth {
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
 
+    // TODO nakamura ここに定義すると、OneDayのbuyメソッドのJavaDocが付いてしまう by jflute (2026/11/04)
     public class Ticket {
         boolean used = false;
 
         // TWO_DAY_PRICEと場合分けしたいけど、classに引数を渡す方法がわからない...
+        // TODO nakamura hint1: Step03, Step04 を見てみましょう by jflute (2026/11/04)
         public int getDisplayPrice() {
             return (ONE_DAY_PRICE);
         }
@@ -68,6 +80,7 @@ public class TicketBooth {
         public boolean isAlreadyIn() {
             return (used);
         }
+
         public void doInPark() {
             used = true;
         }
@@ -75,8 +88,6 @@ public class TicketBooth {
     // static class にできます（圧力）と言われるが、なんで推されてるんだろう？
     // インスタンス間で値を共有したくないから static にしたくないんだけど...
     // インスタンスを複数作れば、static にしない意味が生まれるから下線が消えるか？
-
-
 
     public Ticket buyOneDayPassport(Integer handedMoney) {
         if (quantity <= 0) {
@@ -86,6 +97,8 @@ public class TicketBooth {
             throw new TicketShortMoneyException("Short money: " + handedMoney);
         }
         --quantity;
+        // TODO nakamura 変数名、先頭小文字慣習なのでrename修正を by jflute (2026/11/04)
+        // メソッド名、変数は先頭小文字。クラス名は先頭大文字。
         Ticket OneDayTicket = new Ticket();
         if (salesProceeds != null) { // second or more purchase
             salesProceeds = salesProceeds + ONE_DAY_PRICE;
@@ -95,15 +108,26 @@ public class TicketBooth {
         return (OneDayTicket);
     }
 
+    // TODO nakamura 何このクラスエラー (cannot be resolved to a type) が出ている by jflute (2026/11/04)
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
-        if(quantity <= 0) {
+        if (quantity <= 0) {
             throw new TicketSoldOutException("Sold out");
         }
-        if(handedMoney < TWO_DAY_PRICE) {
+        if (handedMoney < TWO_DAY_PRICE) {
             throw new TicketShortMoneyException("Short money: " + handedMoney);
         }
         quantity--;
 
+        // TODO nakamura メソッド内クラスを使っているが、これだと外部で使えない by jflute (2026/11/04)
+        // スコープがローカル変数と同じ。なんというかローカルクラスと言っても良いかも。
+        // $Javaって上から実行されるんだっけ？
+        // クラスの構造(それぞれの宣言)自体は、上から実行とか関係なく定義の存在だけ見られるけど...
+        // メソッドの中には「上から実行」、そこは普通の手続き型プログラムになる。
+        // なので、メソッド内クラスの宣言も、宣言前は使えないし、宣言後なら使える。
+        // ただ、今の状況で言うと、順番だけの話でもない。スコープの話。
+        // メソッド内クラスなので、メソッドが終わったらその定義ごと破棄される。
+        // なので戻り値で宣言して、呼び出し側に使ってもらおうとかできない。
+        // 呼び出し側に使ってもらうクラスは、スコープが呼び出し側にも通じるものじゃないと。
         class TicketBuyResult {
             public Ticket getTicket() {
                 Ticket TwoDayTicket = new Ticket();
@@ -114,12 +138,10 @@ public class TicketBooth {
             }
         }
 
-
         TicketBuyResult result = new TicketBuyResult();
-        if(salesProceeds != null) {
+        if (salesProceeds != null) {
             salesProceeds += handedMoney;
-        }
-        else {
+        } else {
             salesProceeds = TWO_DAY_PRICE;
         }
         return (result);
@@ -156,6 +178,5 @@ public class TicketBooth {
     public Integer getSalesProceeds() {
         return salesProceeds;
     }
-
 
 }
