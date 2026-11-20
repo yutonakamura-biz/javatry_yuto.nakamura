@@ -1,5 +1,6 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
+// TODO nakamura JavaDocを。(authorだけじゃなく、一行概要も欲しいところ) by jflute (2026/11/20)
 public class TicketBuyResult {
 
     private final Ticket ticket;

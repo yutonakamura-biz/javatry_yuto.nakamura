@@ -29,6 +29,7 @@ import org.docksidestage.unit.PlainTestCase;
  */
 public class Step07ExceptionTest extends PlainTestCase {
 
+    // #1on1: step5のところでthrow文法の基本話をしている。(TicketBoothにて) (2026/11/20)
     // ===================================================================================
     //                                                                               Basic
     //                                                                               =====

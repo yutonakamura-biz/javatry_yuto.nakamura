@@ -49,7 +49,6 @@ public class Step05ClassTest extends PlainTestCase {
     }
     //Ticketを引越したから試したいのに、下の方のコードが邪魔して実行させてくれない...
 
-
     /** Same as the previous method question. (前のメソッドの質問と同じ) */
     public void test_class_howToUse_overpay() {
         TicketBooth booth = new TicketBooth();
@@ -158,7 +157,7 @@ public class Step05ClassTest extends PlainTestCase {
     // どの部分が冗長かあまり理解できなかったため、一度保留
     // #1on1: $冗長の理解というよりかは、理解はできたんだけど、どうやって切り出そう？
     // SoldOutの処理だけライブコーディングをイメージを持ってもらった。
-    // TODO done nakamura 改めて、リファクタリングしてみてください by jflute (2026/11/04)
+    // done nakamura 改めて、リファクタリングしてみてください by jflute (2026/11/04)
 
     // ===================================================================================
     //                                                                           Challenge
@@ -218,6 +217,7 @@ public class Step05ClassTest extends PlainTestCase {
     // 一方で、TicketがBoothだけで売られてるとは限らない想定もありえる。
     // 一方で一方で、従属物だったとしても、大事なクラスなであれば独立クラスっていう判断もある。
 
+    // TODO jflute 次回1on1このへんから (2026/11/20)
     /**
      * Now you can use only one in spite of two-day passport, so fix Ticket to be able to handle plural days. <br>
      * (TwoDayPassportなのに一回しか利用できません。複数日数に対応できるようにTicketを修正しましょう)

@@ -15,18 +15,14 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
-import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
-import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketSoldOutException;
-
-
-// TODO done nakamura ここに定義すると、OneDayのbuyメソッドのJavaDocが付いてしまう by jflute (2026/11/04)
+// done nakamura ここに定義すると、OneDayのbuyメソッドのJavaDocが付いてしまう by jflute (2026/11/04)
 // 外にうつしてコンストラクタを作ったところで、久保さんがあらかじめ Ticket.java を作ってくださってたことに気づいた...
 // 学び：publicクラスとファイル名は合わせないといけない（インナークラスだったからこのファイル内に Ticket を作っても怒られなかった）
 //public class Ticket {
 //    boolean used = false;
 //
 //    // TWO_DAY_PRICEと場合分けしたいけど、classに引数を渡す方法がわからない...
-//    // TODO done nakamura hint1: Step03, Step04 を見てみましょう by jflute (2026/11/04)
+//    // done nakamura hint1: Step03, Step04 を見てみましょう by jflute (2026/11/04)
 //    private  final String ticketType;
 //
 //    public  Ticket(String ticketType) {
@@ -60,6 +56,12 @@ import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketSoldOutExceptio
 //    }
 //}
 
+// TODO nakamura javadocお願いします。authorの追加を by jflute (2026/11/20)
+// e.g. こういう感じに (他のクラスも見直してみてください)
+///**
+// * @author jflute
+// * @author nakamura
+// */
 /**
  * @author jflute
  */
@@ -102,8 +104,9 @@ public class TicketBooth {
     // * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
     // * @throws TicketShortMoneyException 買うのに金額が足りなかったら
     // */
-
-
+    // TODO nakamura javadoc, 戻り値が追加されたので、@returnを追加しましょう by jflute (2026/11/20)
+    // e.g.
+    // * @return 購入したチケット (NotNull)
     /**
      * Buy one-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
@@ -113,20 +116,22 @@ public class TicketBooth {
     public Ticket buyOneDayPassport(Integer handedMoney) {
         checkAvailability(handedMoney, ONE_DAY_PRICE);
         --quantity;
-        // TODO done nakamura 変数名、先頭小文字慣習なのでrename修正を by jflute (2026/11/04)
+        // done nakamura 変数名、先頭小文字慣習なのでrename修正を by jflute (2026/11/04)
         // メソッド名、変数は先頭小文字。クラス名は先頭大文字。
         Ticket oneDayTicket = new Ticket(ONE_DAY_PRICE);
         addSalesProceeds(ONE_DAY_PRICE);
+        // TODO nakamura return (...) の習慣、まああまりやらないので削除でいいかなと by jflute (2026/11/20)
+        // $Cの名残かな...
+        // 一応、Cではそういう書き方のスタイルはあったようだ。
         return (oneDayTicket);
     }
 
-
-    // TODO done nakamura 何このクラスエラー (cannot be resolved to a type) が出ている by jflute (2026/11/04)
+    // done nakamura 何このクラスエラー (cannot be resolved to a type) が出ている by jflute (2026/11/04)
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
         checkAvailability(handedMoney, ONE_DAY_PRICE);
         quantity--;
 
-        // TODO done nakamura メソッド内クラスを使っているが、これだと外部で使えない by jflute (2026/11/04)
+        // done nakamura メソッド内クラスを使っているが、これだと外部で使えない by jflute (2026/11/04)
         // スコープがローカル変数と同じ。なんというかローカルクラスと言っても良いかも。
         // $Javaって上から実行されるんだっけ？
         // クラスの構造(それぞれの宣言)自体は、上から実行とか関係なく定義の存在だけ見られるけど...
@@ -139,7 +144,7 @@ public class TicketBooth {
 
         Ticket twoDayPassport = new Ticket(TWO_DAY_PRICE);
 
-        TicketBuyResult result = new TicketBuyResult(twoDayPassport, handedMoney-TWO_DAY_PRICE);
+        TicketBuyResult result = new TicketBuyResult(twoDayPassport, handedMoney - TWO_DAY_PRICE);
         addSalesProceeds(TWO_DAY_PRICE);
         return (result);
     }
@@ -176,23 +181,67 @@ public class TicketBooth {
         return salesProceeds;
     }
 
+    // TODO nakamura タグコメントでカテゴライズしているので、Buy Ticket 内に定義で by jflute (2026/11/20)
     // return ≒ throw ?
+    // #1on1: $このメソッド内でエラーを定義してもエラーとして扱われるのにビックリ (2026/11/20)
+    // throwは、その名の通り「投げる」なので、例外クラスのインスタンスをnewして上に投げる！ってイメージ。
+    // そのメソッドが中断するという意味では、return ≒ throw は合っている。
+    // ただ、throwは戻り値を使わないのでそこが違う。中断が呼び出し側に連鎖していく。
+    // (呼び出し側も)中断することがデフォルトになってるのがthrow。
+    // returnは中断がデフォルトになってない、呼び出し側に委ねている。
+    // $実務で見たのはcatchでモーダル出す
+    // 解決したからもうthrowする必要がなくなったということ。
+    //
+    // #1on1: 抽象度が合ったメソッド名でいいね。 (2026/11/20)
+    // $購入可能かどうか？がAvailabilityで合ってるか？
+    // $最初check()だけだったが、jfluteさんの顔が浮かんだ
+    // checkBuyingAvailability() とかにすればより具体的にはなるかなと。
+    // 一方で具体的過ぎてもよくない例としては...
+    // checkQuantityAndHandedMoney() とかは中の実装にメソッド名が依存し過ぎてる。
+    // 増えたときにまたメソッド名に追加するの？って話になる。
+    // チェックするのはBuyingAvailability、その内訳は実装を参照。くらいがバランス良いかなと。
+    // $実務で疎結合って大事って学んだ
+    // checkは疎すぎる、checkQuantityAndHandedMoney()密結合すぎる。
+    // ちょうどいい抽象度を狙うのが大事。
+    //
+    // TODO nakamura 一方で、もっと実装の意図が伝わる名前にしてもいいかも。checkの方。 by jflute (2026/11/20)
+    // checkも悪くないんだけど特徴として...
+    // check:
+    // o throwしてるのかboolean戻すのか(別のことするのか)はっきりしない
+    // o チェックしてどっちが正しいのか？はっきりしない (availableだったらOK？unavailableだったらOK？)
+    //  i 文脈でわかるんだけど、言葉だけで正確には表さない
+    // $あまりにも中立的立ち位置すぎる
+    // 疎結合大事って話だったけど...挙動に関してはあまり疎結合すぎるとわかりにくい。
+    // (業務の詳細は疎結合で良いけど、挙動はハッキリしていた方が読み手は嬉しいかも)
+    // (もちろんケースバイケースで、挙動も曖昧にあえてさせるケースもあるけど、疎結合狙って)
+    // 例えば、throwIfNotAvailability() とかだったら、めちゃ直接的。
+    // これはこれでアリ。
+    // 一方で、よく使われる言葉として、assert:
+    // e.g. assertBuyingAvailable()
+    // o assertは、ほぼほぼダメならthrowする印象 (実質、throwIf...と近い)
+    // o assertは、正常なケースが目的語になる (実質、throwIfNot...と近い)
+    //  i checkは、どっちかハッキリしないのでややこしい e.g. checkSoldOut()
+    // だから、メソッド名で使う単語に気を使う。
+    // (抽象度も変わるし、迷うかどうかも変わる)
+    // $ホスピタリティですね
+    // $作り手は実装に注力しちゃう、呼び出し側はメソッド名を先に見る
+    // 呼び出し側の視点にならないと良いメソッド名は考えられない。
+    // $SIerでのこのへんの匙加減は？
+    // ビジネスの話も絡めて。
     private void checkAvailability(int handedMoney, int displayPrice) {
-        if(getQuantity() < 0) {
+        if (getQuantity() < 0) {
             throw new TicketSoldOutException("Sold out");
         }
-        if(handedMoney < displayPrice) {
+        if (handedMoney < displayPrice) {
             throw new TicketShortMoneyException("Short money: " + handedMoney);
         }
     }
 
     private void addSalesProceeds(int displayPrice) {
-        if(salesProceeds != null) {
+        if (salesProceeds != null) {
             salesProceeds += displayPrice;
-        }
-        else {
+        } else {
             salesProceeds = displayPrice;
         }
     }
-
 }
