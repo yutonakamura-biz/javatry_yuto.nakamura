@@ -18,6 +18,7 @@ package org.docksidestage.javatry.basic;
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
+import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
 import org.docksidestage.unit.PlainTestCase;
 
 /**
@@ -46,6 +47,8 @@ public class Step05ClassTest extends PlainTestCase {
         int sea = booth.getQuantity();
         log(sea); // your answer? => 9
     }
+    //Ticketを引越したから試したいのに、下の方のコードが邪魔して実行させてくれない...
+
 
     /** Same as the previous method question. (前のメソッドの質問と同じ) */
     public void test_class_howToUse_overpay() {
@@ -133,10 +136,10 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_letsFix_makeMethod_twoday() {
         // uncomment after making the method
-        TicketBooth booth = new TicketBooth();
         int money = 14000;
-        int change = booth.buyTwoDayPassport(money);
-        Integer sea = booth.getSalesProceeds() + change;
+        TicketBooth booth = new TicketBooth();
+        TicketBuyResult result = booth.buyTwoDayPassport(money);
+        Integer sea = booth.getSalesProceeds() + result.getChange();
         log(sea); // should be same as money
 
         // and show two-day passport quantity here
@@ -155,7 +158,7 @@ public class Step05ClassTest extends PlainTestCase {
     // どの部分が冗長かあまり理解できなかったため、一度保留
     // #1on1: $冗長の理解というよりかは、理解はできたんだけど、どうやって切り出そう？
     // SoldOutの処理だけライブコーディングをイメージを持ってもらった。
-    // TODO nakamura 改めて、リファクタリングしてみてください by jflute (2026/11/04)
+    // TODO done nakamura 改めて、リファクタリングしてみてください by jflute (2026/11/04)
 
     // ===================================================================================
     //                                                                           Challenge
@@ -167,7 +170,7 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_return_ticket() {
         // uncomment out after modifying the method
         TicketBooth booth = new TicketBooth();
-        TicketBooth.Ticket oneDayPassport = booth.buyOneDayPassport(10000);
+        Ticket oneDayPassport = booth.buyOneDayPassport(10000);
         log(oneDayPassport.getDisplayPrice()); // should be same as one-day price
         log(oneDayPassport.isAlreadyIn()); // should be false
         oneDayPassport.doInPark();

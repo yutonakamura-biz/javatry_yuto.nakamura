@@ -18,6 +18,48 @@ package org.docksidestage.bizfw.basic.buyticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketSoldOutException;
 
+
+// TODO done nakamura ここに定義すると、OneDayのbuyメソッドのJavaDocが付いてしまう by jflute (2026/11/04)
+// 外にうつしてコンストラクタを作ったところで、久保さんがあらかじめ Ticket.java を作ってくださってたことに気づいた...
+// 学び：publicクラスとファイル名は合わせないといけない（インナークラスだったからこのファイル内に Ticket を作っても怒られなかった）
+//public class Ticket {
+//    boolean used = false;
+//
+//    // TWO_DAY_PRICEと場合分けしたいけど、classに引数を渡す方法がわからない...
+//    // TODO done nakamura hint1: Step03, Step04 を見てみましょう by jflute (2026/11/04)
+//    private  final String ticketType;
+//
+//    public  Ticket(String ticketType) {
+//        this.ticketType = ticketType;
+//    }
+//
+//    public int getDisplayPrice() {
+//        return ();
+//    }
+//
+//    public boolean isAlreadyIn() {
+//        return (used);
+//    }
+//
+//    public void doInPark() {
+//        used = true;
+//    }
+//}
+// static class にできます（圧力）と言われるが、なんで推されてるんだろう？
+// インスタンス間で値を共有したくないから static にしたくないんだけど...
+// インスタンスを複数作れば、static にしない意味が生まれるから下線が消えるか？
+
+//これも同名ファイルを作って移動させないとダメっぽい
+//public class TicketBuyResult {
+//    public Ticket getTicket() {
+//        Ticket TwoDayTicket = new Ticket();
+//        return (TwoDayTicket);
+//    }
+//
+//    public int getChange() {
+//    }
+//}
+
 /**
  * @author jflute
  */
@@ -60,65 +102,31 @@ public class TicketBooth {
     // * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
     // * @throws TicketShortMoneyException 買うのに金額が足りなかったら
     // */
+
+
     /**
      * Buy one-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
-
-    // TODO nakamura ここに定義すると、OneDayのbuyメソッドのJavaDocが付いてしまう by jflute (2026/11/04)
-    public class Ticket {
-        boolean used = false;
-
-        // TWO_DAY_PRICEと場合分けしたいけど、classに引数を渡す方法がわからない...
-        // TODO nakamura hint1: Step03, Step04 を見てみましょう by jflute (2026/11/04)
-        public int getDisplayPrice() {
-            return (ONE_DAY_PRICE);
-        }
-
-        public boolean isAlreadyIn() {
-            return (used);
-        }
-
-        public void doInPark() {
-            used = true;
-        }
-    }
-    // static class にできます（圧力）と言われるが、なんで推されてるんだろう？
-    // インスタンス間で値を共有したくないから static にしたくないんだけど...
-    // インスタンスを複数作れば、static にしない意味が生まれるから下線が消えるか？
-
     public Ticket buyOneDayPassport(Integer handedMoney) {
-        if (quantity <= 0) {
-            throw new TicketSoldOutException("Sold out");
-        }
-        if (handedMoney < ONE_DAY_PRICE) {
-            throw new TicketShortMoneyException("Short money: " + handedMoney);
-        }
+        checkAvailability(handedMoney, ONE_DAY_PRICE);
         --quantity;
-        // TODO nakamura 変数名、先頭小文字慣習なのでrename修正を by jflute (2026/11/04)
+        // TODO done nakamura 変数名、先頭小文字慣習なのでrename修正を by jflute (2026/11/04)
         // メソッド名、変数は先頭小文字。クラス名は先頭大文字。
-        Ticket OneDayTicket = new Ticket();
-        if (salesProceeds != null) { // second or more purchase
-            salesProceeds = salesProceeds + ONE_DAY_PRICE;
-        } else { // first purchase
-            salesProceeds = ONE_DAY_PRICE;
-        }
-        return (OneDayTicket);
+        Ticket oneDayTicket = new Ticket(ONE_DAY_PRICE);
+        addSalesProceeds(ONE_DAY_PRICE);
+        return (oneDayTicket);
     }
 
-    // TODO nakamura 何このクラスエラー (cannot be resolved to a type) が出ている by jflute (2026/11/04)
+
+    // TODO done nakamura 何このクラスエラー (cannot be resolved to a type) が出ている by jflute (2026/11/04)
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
-        if (quantity <= 0) {
-            throw new TicketSoldOutException("Sold out");
-        }
-        if (handedMoney < TWO_DAY_PRICE) {
-            throw new TicketShortMoneyException("Short money: " + handedMoney);
-        }
+        checkAvailability(handedMoney, ONE_DAY_PRICE);
         quantity--;
 
-        // TODO nakamura メソッド内クラスを使っているが、これだと外部で使えない by jflute (2026/11/04)
+        // TODO done nakamura メソッド内クラスを使っているが、これだと外部で使えない by jflute (2026/11/04)
         // スコープがローカル変数と同じ。なんというかローカルクラスと言っても良いかも。
         // $Javaって上から実行されるんだっけ？
         // クラスの構造(それぞれの宣言)自体は、上から実行とか関係なく定義の存在だけ見られるけど...
@@ -128,22 +136,11 @@ public class TicketBooth {
         // メソッド内クラスなので、メソッドが終わったらその定義ごと破棄される。
         // なので戻り値で宣言して、呼び出し側に使ってもらおうとかできない。
         // 呼び出し側に使ってもらうクラスは、スコープが呼び出し側にも通じるものじゃないと。
-        class TicketBuyResult {
-            public Ticket getTicket() {
-                Ticket TwoDayTicket = new Ticket();
-                return (TwoDayTicket);
-            }
 
-            public int getChange() {
-            }
-        }
+        Ticket twoDayPassport = new Ticket(TWO_DAY_PRICE);
 
-        TicketBuyResult result = new TicketBuyResult();
-        if (salesProceeds != null) {
-            salesProceeds += handedMoney;
-        } else {
-            salesProceeds = TWO_DAY_PRICE;
-        }
+        TicketBuyResult result = new TicketBuyResult(twoDayPassport, handedMoney-TWO_DAY_PRICE);
+        addSalesProceeds(TWO_DAY_PRICE);
         return (result);
     }
     // お釣りを変数に入れてから return すべきか迷った
@@ -177,6 +174,25 @@ public class TicketBooth {
 
     public Integer getSalesProceeds() {
         return salesProceeds;
+    }
+
+    // return ≒ throw ?
+    private void checkAvailability(int handedMoney, int displayPrice) {
+        if(getQuantity() < 0) {
+            throw new TicketSoldOutException("Sold out");
+        }
+        if(handedMoney < displayPrice) {
+            throw new TicketShortMoneyException("Short money: " + handedMoney);
+        }
+    }
+
+    private void addSalesProceeds(int displayPrice) {
+        if(salesProceeds != null) {
+            salesProceeds += displayPrice;
+        }
+        else {
+            salesProceeds = displayPrice;
+        }
     }
 
 }
