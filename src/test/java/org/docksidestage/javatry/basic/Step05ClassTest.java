@@ -217,7 +217,7 @@ public class Step05ClassTest extends PlainTestCase {
     // 一方で、TicketがBoothだけで売られてるとは限らない想定もありえる。
     // 一方で一方で、従属物だったとしても、大事なクラスなであれば独立クラスっていう判断もある。
 
-    // TODO jflute 次回1on1このへんから (2026/11/20)
+    // done jflute 次回1on1このへんから (2026/11/20)
     /**
      * Now you can use only one in spite of two-day passport, so fix Ticket to be able to handle plural days. <br>
      * (TwoDayPassportなのに一回しか利用できません。複数日数に対応できるようにTicketを修正しましょう)
@@ -286,7 +286,6 @@ public class Step05ClassTest extends PlainTestCase {
     // displayPriceでチケットを分類してたせいで oneDayとNightパス を区別できない...
     // Nightフラグを追加してみる
     // 動いたけど、既存実装にいちいち false を追加しないといけないしベストプラクティスではなさそう...
-
 
     // ===================================================================================
     //                                                                         Bonus Stage
