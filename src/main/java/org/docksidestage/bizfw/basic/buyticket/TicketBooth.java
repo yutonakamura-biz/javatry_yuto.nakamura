@@ -56,7 +56,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 //    }
 //}
 
-// TODO nakamura javadocお願いします。authorの追加を by jflute (2026/11/20)
+// TODO done nakamura javadocお願いします。authorの追加を by jflute (2026/11/20)
 // e.g. こういう感じに (他のクラスも見直してみてください)
 ///**
 // * @author jflute
@@ -64,6 +64,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 // */
 /**
  * @author jflute
+ * @author yuto.nakamura
  */
 public class TicketBooth {
 
@@ -73,6 +74,8 @@ public class TicketBooth {
     private static final int MAX_QUANTITY = 10;
     private static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
     private static final int TWO_DAY_PRICE = 13200;
+    private static final int FOUR_DAY_PRICE = 22400;
+    private static final int NIGHT_TWO_DAY_PRICE = 7400;
     // #1on1: 2Dayパスポートはもうないらしい (2026/11/04)
 
     // ===================================================================================
@@ -112,23 +115,24 @@ public class TicketBooth {
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
+     * @return Ticket (NotNull)
      */
     public Ticket buyOneDayPassport(Integer handedMoney) {
         checkAvailability(handedMoney, ONE_DAY_PRICE);
         --quantity;
         // done nakamura 変数名、先頭小文字慣習なのでrename修正を by jflute (2026/11/04)
         // メソッド名、変数は先頭小文字。クラス名は先頭大文字。
-        Ticket oneDayTicket = new Ticket(ONE_DAY_PRICE);
+        Ticket oneDayTicket = new Ticket(ONE_DAY_PRICE, false);
         addSalesProceeds(ONE_DAY_PRICE);
-        // TODO nakamura return (...) の習慣、まああまりやらないので削除でいいかなと by jflute (2026/11/20)
+        // TODO done nakamura return (...) の習慣、まああまりやらないので削除でいいかなと by jflute (2026/11/20)
         // $Cの名残かな...
         // 一応、Cではそういう書き方のスタイルはあったようだ。
-        return (oneDayTicket);
+        return oneDayTicket;
     }
 
     // done nakamura 何このクラスエラー (cannot be resolved to a type) が出ている by jflute (2026/11/04)
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
-        checkAvailability(handedMoney, ONE_DAY_PRICE);
+        checkAvailability(handedMoney, TWO_DAY_PRICE);
         quantity--;
 
         // done nakamura メソッド内クラスを使っているが、これだと外部で使えない by jflute (2026/11/04)
@@ -142,15 +146,36 @@ public class TicketBooth {
         // なので戻り値で宣言して、呼び出し側に使ってもらおうとかできない。
         // 呼び出し側に使ってもらうクラスは、スコープが呼び出し側にも通じるものじゃないと。
 
-        Ticket twoDayPassport = new Ticket(TWO_DAY_PRICE);
+        Ticket twoDayPassport = new Ticket(TWO_DAY_PRICE, false);
 
         TicketBuyResult result = new TicketBuyResult(twoDayPassport, handedMoney - TWO_DAY_PRICE);
         addSalesProceeds(TWO_DAY_PRICE);
-        return (result);
+        return result;
     }
     // お釣りを変数に入れてから return すべきか迷った
     // handedMoney から 値段を引いているから内容は自明だし、変数に入れた後すぐ return するから不要だと判断
     // TwoDayPassport はまた別で quantity を持つべきか？
+
+
+    public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
+        checkAvailability(handedMoney, FOUR_DAY_PRICE);
+        quantity--;
+
+        Ticket fourDayPassport = new Ticket(FOUR_DAY_PRICE, false);
+        TicketBuyResult result = new TicketBuyResult(fourDayPassport, handedMoney - FOUR_DAY_PRICE);
+        addSalesProceeds(FOUR_DAY_PRICE);
+        return result;
+    }
+
+    public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
+        checkAvailability(handedMoney, NIGHT_TWO_DAY_PRICE);
+        quantity--;
+
+        Ticket nightOnlyTwoDayPassport = new Ticket(NIGHT_TWO_DAY_PRICE, true);
+        TicketBuyResult result = new TicketBuyResult(nightOnlyTwoDayPassport, handedMoney - NIGHT_TWO_DAY_PRICE);
+        addSalesProceeds(NIGHT_TWO_DAY_PRICE);
+        return result;
+    }
 
     public static class TicketSoldOutException extends RuntimeException {
 
@@ -170,18 +195,7 @@ public class TicketBooth {
         }
     }
 
-    // ===================================================================================
-    //                                                                            Accessor
-    //                                                                            ========
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public Integer getSalesProceeds() {
-        return salesProceeds;
-    }
-
-    // TODO nakamura タグコメントでカテゴライズしているので、Buy Ticket 内に定義で by jflute (2026/11/20)
+    // TODO done nakamura タグコメントでカテゴライズしているので、Buy Ticket 内に定義で by jflute (2026/11/20)
     // return ≒ throw ?
     // #1on1: $このメソッド内でエラーを定義してもエラーとして扱われるのにビックリ (2026/11/20)
     // throwは、その名の通り「投げる」なので、例外クラスのインスタンスをnewして上に投げる！ってイメージ。
@@ -243,5 +257,16 @@ public class TicketBooth {
         } else {
             salesProceeds = displayPrice;
         }
+    }
+
+    // ===================================================================================
+    //                                                                            Accessor
+    //                                                                            ========
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public Integer getSalesProceeds() {
+        return salesProceeds;
     }
 }

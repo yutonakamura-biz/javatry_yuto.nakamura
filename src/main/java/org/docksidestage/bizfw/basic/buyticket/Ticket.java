@@ -41,21 +41,31 @@ public class Ticket {
     //                                                                           =========
     private final int displayPrice; // written on ticket, park guest can watch this
     private boolean alreadyIn; // true means this ticket is unavailable
+    private int remainingTimes;
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(int displayPrice) {
+    public Ticket(int displayPrice, boolean inNight) {
         this.displayPrice = displayPrice;
+        if(displayPrice == 7400 && inNight)
+            this.remainingTimes = 2;
+        else if(displayPrice == 7400)
+            this.remainingTimes = 1;
+        else if(displayPrice == 13200)
+            this.remainingTimes = 2;
+        else if(displayPrice == 22400)
+            this.remainingTimes = 4;
     }
 
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
     public void doInPark() {
-        if (alreadyIn) {
+        if (remainingTimes <= 0) {
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         }
+        remainingTimes -= 1;
         alreadyIn = true;
     }
 
